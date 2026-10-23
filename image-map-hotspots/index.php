@@ -196,17 +196,6 @@ function imh_6310_myplugin_send_feedback()
 {
    $reason = sanitize_text_field($_POST['reason'] ?? '');
    $details = sanitize_textarea_field($_POST['details'] ?? '');
-   $admins = get_users([
-      'role' => 'administrator',
-  ]);
-  
-
-   $admin_emails = [];
-  
-   foreach ($admins as $admin) {
-         $admin_emails[] = $admin->user_email;
-   }
-   $admin_emails = implode(',', $admin_emails);
 
    $response = wp_remote_post(
       'https://demo.tcsesoft.com/plugin-feedback.php',
@@ -222,7 +211,6 @@ function imh_6310_myplugin_send_feedback()
             'plugin_version' => imh_6310_PLUGIN_CURRENT_VERSION,
             'site_url'       => home_url(),
             'wp_version'     => get_bloginfo('version'),
-            'email'           => $admin_emails,
             'plugin_name'    => 'imh'
          ])
       ]
