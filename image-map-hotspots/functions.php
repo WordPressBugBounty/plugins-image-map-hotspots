@@ -128,6 +128,29 @@ function imh_6310_check_field_exists(){
 		return $data ? $data['option_value'] : '';
 	}
 
+   // Safely insert or update a plugin option row (prepared statements).
+   function imh_6310_set_option($name, $value) {
+      global $wpdb;
+      $exists = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}options WHERE option_name = %s", $name));
+      if ($exists) {
+         $wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}options SET option_value = %s WHERE option_name = %s", $value, $name));
+      } else {
+         $wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->prefix}options (option_name, option_value) VALUES (%s, %s)", $name, $value));
+      }
+   }
+
+   // Close icon size option sanitized to a positive integer, with fallback.
+   function imh_6310_get_size_option($name, $default) {
+      $value = absint(imh_6310_get_option($name));
+      return $value ? $value : $default;
+   }
+
+   // Close icon URL option sanitized as URL, with default fallback.
+   function imh_6310_get_close_icon() {
+      $icon = esc_url_raw(imh_6310_get_option('imh_6310_close_icon'));
+      return $icon ? $icon : imh_6310_plugin_dir_url . 'assets/images/close.png';
+   }
+
    function imh_6310_version_status() {
       global $wpdb;
       $imh_6310_textarea_updated = imh_6310_get_option('imh_6310_textarea_updated');
@@ -1829,13 +1852,9 @@ function imh_6310_add_new_media($id, $results = [])
    }
   
    function imh_6310_load_templates($js, $counter, $ids) {
-      $desktopSize = imh_6310_get_option('imh_6310_desktop_size');
-      $iPadSize = imh_6310_get_option('imh_6310_ipad_size');
-      $mobileSize = imh_6310_get_option('imh_6310_mobile_size');
-
-      $desktopSize = $desktopSize ? $desktopSize : 30;
-      $mobileSize = $mobileSize ? $mobileSize : 20;
-      $iPadSize = $iPadSize ? $iPadSize : $mobileSize; 
+      $desktopSize = imh_6310_get_size_option('imh_6310_desktop_size', 30);
+      $mobileSize = imh_6310_get_size_option('imh_6310_mobile_size', 20);
+      $iPadSize = imh_6310_get_size_option('imh_6310_ipad_size', $mobileSize);
 
       $customCSS = "";
       $always_show = isset($js->alwaysShow) && $js->alwaysShow == 1 ? 1 : 0;      

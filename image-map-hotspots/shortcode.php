@@ -2,15 +2,10 @@
 global $wpdb;
 $style_table = $wpdb->prefix . 'imh_6310_style';
 $font_awesome = imh_6310_get_option('imh_6310_font_awesome_status');
-$closeIcon = imh_6310_get_option('imh_6310_close_icon');
-$desktopSize = imh_6310_get_option('imh_6310_desktop_size');
-$iPadSize = imh_6310_get_option('imh_6310_ipad_size');
-$mobileSize = imh_6310_get_option('imh_6310_mobile_size');
-
-$closeIcon = $closeIcon ? $closeIcon : imh_6310_plugin_dir_url . 'assets/images/close.png';
-$desktopSize = $desktopSize ? $desktopSize : 30;
-$mobileSize = $mobileSize ? $mobileSize : 20;
-$iPadSize = $iPadSize ? $iPadSize : $mobileSize; 
+$closeIcon = imh_6310_get_close_icon();
+$desktopSize = imh_6310_get_size_option('imh_6310_desktop_size', 30);
+$mobileSize = imh_6310_get_size_option('imh_6310_mobile_size', 20);
+$iPadSize = imh_6310_get_size_option('imh_6310_ipad_size', $mobileSize);
 
 $cssData = [];
 if ($ids) {
@@ -376,7 +371,7 @@ $left_right  = isset($cssData['left_right']) ? esc_attr($cssData['left_right']) 
       .imh-6310-close-button{
          width: {$desktopSize}px;
          height: {$desktopSize}px;
-         background-image: url('{$closeIcon}');
+         background-image: url('" . esc_url($closeIcon) . "');
          right: -" . ($desktopSize / 2) . "px;
          top: -" . ($desktopSize / 2) . "px;
          background-size: cover;
